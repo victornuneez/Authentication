@@ -2,6 +2,12 @@
 
 Aplicación web de autenticación y gestión de usuarios desarrollada con Node.js, Express y TypeScript. El proyecto comenzó como una aplicación de backend en JavaScript y evolucionó mediante una migración progresiva a TypeScript, incorporando una interfaz web renderizada en el servidor y persistencia de datos con MongoDB.
 
+## Live Demo
+
+**[Probar Authentication en línea](https://authentication-demo-bj9d.onrender.com)**
+
+La demo está alojada en Render (plan gratuito). El primer acceso puede demorar si el servidor está en reposo. Para probar el registro, utilizá un correo ficticio `@example.com` y una contraseña exclusiva de prueba.
+
 ## Características
 
 - **Registro de usuarios:** creación de cuentas con username, email y contraseña.
@@ -261,5 +267,5 @@ Render termina HTTPS en su proxy; Express confía en un salto de proxy para las 
 
 ## Alcance y limitaciones
 
-Proyecto académico para practicar backend y seguridad web. La publicación prevista es una demo académica, no un servicio de autenticación para producción. No incluye una suite automatizada de pruebas. Las cookies requieren HTTPS en producción; el almacenamiento de sesiones en archivos está orientado a la ejecución local. Las pruebas anteriores son un procedimiento de comprobación, no resultados certificados.
+Proyecto académico para practicar backend y seguridad web. La aplicación publicada es una demo académica, no un servicio de autenticación para producción. No incluye una suite automatizada de pruebas. Las cookies requieren HTTPS en producción; el almacenamiento de sesiones en archivos está orientado a la ejecución local. Las pruebas anteriores son un procedimiento de comprobación, no resultados certificados.
 
