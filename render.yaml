@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: authentication-demo
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: DEMO_MODE
+        value: "true"
+      - key: SALT_ROUNDS
+        value: "12"
+      - key: MONGO_URI
+        sync: false
+      - key: SECRET_JWT_KEY
+        generateValue: true
