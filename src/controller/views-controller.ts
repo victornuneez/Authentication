@@ -21,7 +21,7 @@ export const adminView = async (req: Request, res: Response) => {
     
 } catch(error) {
     console.error(error);
-    return res.status(500).render('admin', { users: [], error: error });
+    return res.status(500).render('admin', { users: [], csrfToken: req.session.csrfToken, error: error });
 }
 }
 
