@@ -2,7 +2,7 @@
 import { Router } from 'express'
 import { register, login, logout } from '../controller/auth-controller.js';
 import { loginView, registerView, userView } from '../controller/views-controller.js';
-import { loginLimiter } from '../middlewares/rate-limit.js'
+import { loginLimiter, registerLimiter } from '../middlewares/rate-limit.js'
 import { filter } from '../middlewares/filter-escape.js';
 
 import { verifyJWT } from '../middlewares/auth-jwt.js';
@@ -15,7 +15,7 @@ router.get('/', loginView);
 router.get('/register', registerView);
 router.get('/user', verifyJWT, verifySession, userView);
 
-router.post('/register',filter, register);
+router.post('/register', registerLimiter, filter, register);
 router.post('/login',filter, loginLimiter, login);
 router.post('/logout', logout);
 
