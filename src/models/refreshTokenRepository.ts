@@ -22,6 +22,12 @@ const findRefreshToken = async (jti: string): Promise<RefreshTokenDocument | nul
     return await Refresh.findOne({ jti: jti });
 };
 
+// Eliminar y comprobar en una sola operacion evita que dos peticiones reutilicen el mismo token.
+const consumeRefreshToken = async (jti: string, userId: string): Promise<boolean> => {
+    const result = await Refresh.deleteOne({ jti, userId });
+    return result.deletedCount === 1;
+};
+
 const deleteRefreshToken = async (jti: string): Promise<void> => {
     await Refresh.deleteOne({ jti: jti });
 };
@@ -32,4 +38,4 @@ export const Refresh = model<RefreshTokenPayload>('RefreshToken', RefreshTokenSc
 export default Refresh;
 
 // Exportamos los metodos que creamos para que el controllador los use
-export { saveRefreshToken, findRefreshToken, deleteRefreshToken }
+export { saveRefreshToken, findRefreshToken, deleteRefreshToken, consumeRefreshToken }
