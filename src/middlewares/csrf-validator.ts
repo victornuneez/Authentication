@@ -21,7 +21,7 @@ export const validateCSRF =(req: Request, res: Response, next: NextFunction) => 
     // Verificamos que las peticiones autenticadas mediante sesion incluyan un token CSRF valido, para evitar que sitios maliciosos realicen
     //acciones utilizando cookies de sesion del usuario en nuestra app.
     if (!sessionToken || !submittedToken || sessionToken !== submittedToken) {
-        return res.status(403).render('login', { message: 'Token CSRF invalido o faltante' })
+        return res.status(403).render('login', { error: 'Token CSRF invalido o faltante' })
     }
 
     next()

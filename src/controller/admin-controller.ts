@@ -7,11 +7,11 @@ export const getUsers = async (req: Request, res: Response) => {
         const users = await getAllUsers();
         
         
-        return res.render('admin', { users });
+        return res.render('admin', { users, csrfToken: req.session.csrfToken });
 
     } catch(error) {
         console.error(error);
-        return res.status(500).render('admin', { error: 'Error al obtener usuarios '});
+        return res.status(500).render('admin', { users: [], csrfToken: req.session.csrfToken, error: 'Error al obtener usuarios '});
     }
 };
 
@@ -28,7 +28,7 @@ export const deleteUser = async (req: Request, res: Response) => {
         const userExists = await findUserById(id);
         
         if (!userExists) {
-            return res.status(404).render('admin',{ error: 'Usuario no encontrado. No se pudo eliminar.' });
+            return res.status(404).render('admin',{ users: [], csrfToken: req.session.csrfToken, error: 'Usuario no encontrado. No se pudo eliminar.' });
         }
 
         await deleteUserById(id);
@@ -39,6 +39,6 @@ export const deleteUser = async (req: Request, res: Response) => {
         // Capturamos cualquier error inesperado para que el servidor no se caiga
     } catch (error) {
         console.error('Error al eliminar usuario:', error);
-        return res.status(500).render('admin', { message: 'Error interno al intentar eliminar el usuario' });
+        return res.status(500).render('admin', { users: [], csrfToken: req.session.csrfToken, error: 'Error interno al intentar eliminar el usuario' });
     }
 };

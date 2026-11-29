@@ -1,6 +1,6 @@
 import jwt from 'jsonwebtoken';
 import { generateAccessToken, generateRefreshToken } from '../utils/jwt-helpers.js';
-import { deleteRefreshToken, findRefreshToken, saveRefreshToken } from '../models/refreshTokenRepository.js';
+import { consumeRefreshToken, saveRefreshToken } from '../models/refreshTokenRepository.js';
 import { findUserById } from '../models/userRepository.js'
 import type { RefreshResult } from '../types/type-refresh.js';
 const SECRET_JWT_KEY = process.env.SECRET_JWT_KEY;
@@ -16,11 +16,6 @@ export const refreshTokens = async (refreshToken: string): Promise<RefreshResult
             return null;
         }
 
-        // Validamos si el refreshToken recibido desde el navegador existe aun en la base de datos
-        const validRefreshToken = await findRefreshToken(payload.jti);
-        if(!validRefreshToken) {
-            return null;
-        }
         
         // Validamos si el usuario existe aun en la base datos.
         const userData = await findUserById(payload.userId);
@@ -47,8 +42,11 @@ export const refreshTokens = async (refreshToken: string): Promise<RefreshResult
             
         // Primero guardamos el nuevo refreshToken en la base de datos y luego eliminamos el anterior
         // Si falla el guardado del nuevo refresh token, evitamos que el usuario se quede sin refreshToken.
+        // Solo una peticion puede consumir el token anterior.
+        if (!(await consumeRefreshToken(payload.jti, payload.userId))) {
+            return null;
+        }
         await saveRefreshToken(decodeRefreshToken);
-        await deleteRefreshToken(payload.jti);
 
         return { 
             accessToken: newAccessToken,
