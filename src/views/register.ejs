@@ -13,6 +13,9 @@
     </p>
 
     <h1>Register</h1>
+    <% if (demoMode) { %>
+        <p>Demo pública: usá un email ficticio @example.com y una contraseña nueva de prueba. No ingreses datos personales.</p>
+    <% } %>
     
     <% if (typeof error !== 'undefined' && error) { %>
         <p class="error-message">

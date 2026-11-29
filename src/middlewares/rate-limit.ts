@@ -15,3 +15,13 @@ export const loginLimiter = rateLimit({
     }
 });
 
+
+// Limita el alta de cuentas para proteger los recursos de la demo pública.
+export const registerLimiter = rateLimit({
+    windowMs: 10 * 60 * 1000,
+    max: 5,
+    standardHeaders: true,
+    handler: (_req, res) => {
+        res.status(429).render('register', { error: 'Demasiados registros. Intentá más tarde.' });
+    }
+});

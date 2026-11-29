@@ -9,6 +9,9 @@
 <body>
     
     <h1>Login</h1>
+    <% if (demoMode) { %>
+        <p>Demo pública: usá únicamente cuentas ficticias con email @example.com y una contraseña que no utilices en otros servicios. Las sesiones pueden perderse al reiniciar el servidor.</p>
+    <% } %>
     
     <% if (typeof error !== 'undefined' && error) { %>
         <p class="error-message">

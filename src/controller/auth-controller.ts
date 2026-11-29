@@ -17,8 +17,12 @@ export const register = async (req: Request, res: Response) => {
         const { username, email, password } = req.body;
         
         // Validamos si el usuario nos envio su username, email y contrasenha
-        if (!username || !email || !password) {
+        if (typeof username !== 'string' || typeof email !== 'string' || typeof password !== 'string' || !username.trim() || !email.trim() || !password) {
             return res.status(400).render('register', { error: 'username, email y contrasenha requeridos' });
+        }
+
+        if (process.env.DEMO_MODE === 'true' && (!/^[a-z0-9._+-]+@example\.com$/i.test(email.trim()) || username.length > 60 || email.length > 120 || Buffer.byteLength(password, 'utf8') > 72 || password.length < 6)) {
+            return res.status(400).render('register', { error: 'Demo: usá un email @example.com, usuario de hasta 60 caracteres y contraseña ficticia de 6 a 72 bytes.' });
         }
 
         // Falta validar que el usuario no pueda usar un nombre de usuario existente.
@@ -51,7 +55,7 @@ export const login = async (req: Request, res: Response) => {
         const { email, password, remember } = req.body;
 
         // Validamos que el usuario envio su email y password para loguearse.
-        if (!email || !password ) {
+        if (typeof email !== 'string' || typeof password !== 'string' || !email.trim() || !password) {
             return res.status(400).render('login', { error: 'Email y contraseñas requeridos'});
         };
 
