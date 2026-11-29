@@ -25,7 +25,7 @@ export const verifyJWT = async (req: Request, res: Response, next: NextFunction)
     const auth = req.cookies?.accessToken;
 
     // Si no hay un accessToken pasamos al sig middleware (quizas es una sesion con cookies)
-    if (!auth) {
+    if (!auth && !req.cookies?.refreshToken) {
         return next();
     }
 
@@ -33,6 +33,7 @@ export const verifyJWT = async (req: Request, res: Response, next: NextFunction)
         // verificamos si el token es valido(si nadie lo modifico) o no expiro. 
         // Guardamos el payload en la request para identificar al usuario logueado. Indicamos con que metodo ingreso
         // Sin esto el backend no sabe quien hace la request y tendria que verificar el JWT cada vez.
+        if (!auth) throw new jwt.TokenExpiredError('Access token ausente', new Date());
         const payload = jwt.verify(auth, SECRET_JWT_KEY!);
 
         if(!isUserData(payload)) {
