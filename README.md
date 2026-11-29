@@ -253,7 +253,13 @@ Un detalle importante: después de cambiar el rol, cerrá la sesión y volvé a 
 6. Cerrar sesión y comprobar que las rutas protegidas requieren autenticación nuevamente.
 7. Ejecutar `npm run build` y `npm start` para comprobar la versión compilada.
 
+## Despliegue de demostración en Render
+
+El archivo `render.yaml` describe un servicio web Node.js gratuito (Oregon). Compilación: `npm ci --include=dev && npm run build`. Inicio: `npm start`. Health check: `/health`. Configurar `MONGO_URI` con un usuario exclusivo de la base `authentication_demo`, `SECRET_JWT_KEY` aleatorio y privado de al menos 32 caracteres, `SALT_ROUNDS=12`, `NODE_ENV=production` y `DEMO_MODE=true`. No compartir secretos en GitHub.
+
+Render termina HTTPS en su proxy; Express confía en un salto de proxy para las cookies seguras y el rate limiter. La sesión basada en archivos y los límites en memoria no sobreviven reinicios; los usuarios y refresh tokens permanecen en MongoDB. El registro público acepta únicamente emails ficticios @example.com y limita las solicitudes de registro. No publicar cuentas administrativas. Usar credenciales de prueba distintas de las reales. El servicio gratuito puede tardar en despertar.
+
 ## Alcance y limitaciones
 
-Proyecto académico para practicar backend y seguridad web. No se ha verificado un despliegue de producción ni se incluye una suite automatizada de pruebas. Las cookies requieren HTTPS en producción; el almacenamiento de sesiones en archivos está orientado a la ejecución local. Las pruebas anteriores son un procedimiento de comprobación, no resultados certificados.
+Proyecto académico para practicar backend y seguridad web. La publicación prevista es una demo académica, no un servicio de autenticación para producción. No incluye una suite automatizada de pruebas. Las cookies requieren HTTPS en producción; el almacenamiento de sesiones en archivos está orientado a la ejecución local. Las pruebas anteriores son un procedimiento de comprobación, no resultados certificados.
 
