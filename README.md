@@ -89,6 +89,21 @@ project/
 
 ## Autenticación y autorización
 
+```mermaid
+flowchart TD
+    L[Login: validar credenciales] --> M{Método elegido}
+    M -->|JWT| J[Access token y refresh token]
+    M -->|Sesión| S[Sesión de servidor]
+    J --> V[verifyJWT]
+    S --> W[verifySession]
+    V --> W
+    W --> R{Ruta protegida}
+    R -->|Usuario| U[Vista de usuario]
+    R -->|Administración| C[Validar CSRF y rol]
+    C --> A[Panel administrativo]
+```
+
+
 La aplicación permite elegir entre dos mecanismos de autenticación:
 
 ### JWT
@@ -98,6 +113,12 @@ La aplicación permite elegir entre dos mecanismos de autenticación:
 - Tokens enviados mediante cookies configuradas con `HttpOnly` y `SameSite`.
 - Persistencia del identificador único (`jti`) de los refresh tokens en MongoDB.
 - Renovación de tokens cuando el access token expira, siempre que el refresh token siga siendo válido.
+
+### Renovación y rotación de tokens
+
+Cuando el access token vence o está ausente y existe una cookie de refresh, el middleware `verifyJWT` intenta renovar la autenticación. `refreshTokens()` verifica el refresh token, consulta al usuario en MongoDB y consume el registro anterior mediante su `jti` y el identificador de usuario. Solo una petición puede consumir ese registro. Luego guarda el nuevo refresh token y devuelve ambos tokens al navegador mediante cookies.
+
+Si el token anterior ya fue consumido, es inválido o expiró, se requiere iniciar sesión nuevamente. El consumo y el guardado del nuevo registro no forman una única transacción: si el guardado falla, puede ser necesario volver a iniciar sesión. La renovación ocurre dentro del middleware, no mediante un endpoint independiente.
 
 ### Sesiones de servidor
 
@@ -116,7 +137,7 @@ El panel de administración permite consultar los usuarios registrados y elimina
 
 Antes de ejecutar el proyecto, necesitás:
 
-- Node.js y npm.
+- Node.js 24 recomendado y npm.
 - Una instancia de MongoDB local o una base de datos MongoDB accesible.
 - Git para clonar el repositorio.
 
@@ -125,11 +146,9 @@ Antes de ejecutar el proyecto, necesitás:
 ### 1. Clonar el repositorio
 
 ```bash
-git clone <URL_DEL_REPOSITORIO>
-cd <NOMBRE_DEL_PROYECTO>
+git clone https://github.com/victornuneez/Authentication.git
+cd Authentication
 ```
-
-Reemplazá los valores entre `< >` por la URL y el nombre reales del repositorio.
 
 ### 2. Instalar las dependencias
 
@@ -224,4 +243,17 @@ Por defecto, los usuarios registrados tienen el rol `user`. Para probar las func
 
 Un detalle importante: después de cambiar el rol, cerrá la sesión y volvé a iniciar sesión para probarlo, especialmente si el rol queda incluido en el JWT o en los datos de sesión.
 
-Desarrollado como proyecto de aprendizaje y práctica de backend, TypeScript, autenticación y desarrollo web con Node.js y Express.
+## Comprobaciones manuales
+
+1. Registrar un usuario de prueba e iniciar sesión mediante JWT y mediante sesión de servidor, por separado.
+2. Consultar `/user` sin autenticación y comprobar que se rechaza el acceso.
+3. Probar la renovación eliminando únicamente la cookie de access token y conservando un refresh token válido.
+4. Comprobar que un refresh token consumido no puede volver a utilizarse.
+5. Verificar que un usuario normal no acceda al panel administrativo y que un administrador pueda consultar usuarios y eliminar una cuenta de prueba con el token CSRF correspondiente.
+6. Cerrar sesión y comprobar que las rutas protegidas requieren autenticación nuevamente.
+7. Ejecutar `npm run build` y `npm start` para comprobar la versión compilada.
+
+## Alcance y limitaciones
+
+Proyecto académico para practicar backend y seguridad web. No se ha verificado un despliegue de producción ni se incluye una suite automatizada de pruebas. Las cookies requieren HTTPS en producción; el almacenamiento de sesiones en archivos está orientado a la ejecución local. Las pruebas anteriores son un procedimiento de comprobación, no resultados certificados.
+
