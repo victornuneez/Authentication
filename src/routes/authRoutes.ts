@@ -5,12 +5,15 @@ import { loginView, registerView, userView } from '../controller/views-controlle
 import { loginLimiter } from '../middlewares/rate-limit.js'
 import { filter } from '../middlewares/filter-escape.js';
 
+import { verifyJWT } from '../middlewares/auth-jwt.js';
+import { verifySession } from '../middlewares/auth-session.js';
+
 const router = Router()
 
 // Asociamos la ruta raiz al controlador loginView para renderizar la pantalla de login como pagina principal de la aplicacion.
 router.get('/', loginView);
 router.get('/register', registerView);
-router.get('/user', userView);
+router.get('/user', verifyJWT, verifySession, userView);
 
 router.post('/register',filter, register);
 router.post('/login',filter, loginLimiter, login);
