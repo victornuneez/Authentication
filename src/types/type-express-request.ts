@@ -5,6 +5,7 @@ declare global {
         interface Request { // Hacemos referencia directa a la interfaz de Request para agregar nuestras propiedades
             user: UserData;
             authMethod: Method;
+            adminIsDemo?: boolean;
         }
     }
 }
