@@ -6,7 +6,17 @@ Aplicación web de autenticación y gestión de usuarios desarrollada con Node.j
 
 **[Probar Authentication en línea](https://authentication-demo-bj9d.onrender.com)**
 
-La demo está alojada en Render (plan gratuito). El primer acceso puede demorar si el servidor está en reposo. Para probar el registro, utilizá un correo ficticio `@example.com` y una contraseña exclusiva de prueba.
+La demo está alojada en Render (plan gratuito). El primer acceso puede demorar si el servidor está en reposo.
+
+### Acceso público de administrador (modo demo)
+
+1. Abrí **[Authentication](https://authentication-demo-bj9d.onrender.com/)**.
+2. Pulsá **«Entrar como administrador demo»**. No necesitás registrarte ni copiar contraseñas.
+3. Explorá el panel, eliminá usuarios **ficticios** y utilizá **«Restaurar usuarios ficticios»** para reponerlos.
+
+El acceso funciona solamente con `DEMO_MODE=true`. La identidad demo utiliza una contraseña aleatoria interna que no se publica y una sesión de servidor protegida contra CSRF. El panel público lista y modifica **exclusivamente** documentos de la colección separada `portfolio_demo_users`, nunca cuentas de autenticación de `User`. Todos los visitantes comparten los datos ficticios, por lo que pueden modificarse durante la visita. No se admiten usuarios reales ni datos personales.
+
+Para explorar el flujo de usuario normal, registrá una cuenta ficticia `@example.com` con una contraseña exclusiva de prueba.
 
 ## Características
 
@@ -14,7 +24,7 @@ La demo está alojada en Render (plan gratuito). El primer acceso puede demorar 
 - **Inicio y cierre de sesión:** autenticación mediante JWT o sesiones de servidor.
 - **Gestión de tokens:** access tokens de corta duración y refresh tokens con rotación y persistencia en MongoDB.
 - **Control de acceso por roles:** rutas protegidas según los permisos del usuario, con acceso administrativo.
-- **Panel de administración:** consulta y eliminación de usuarios.
+- **Panel de administración:** consulta y eliminación de usuarios; en modo demo, sólo registros ficticios aislados, con restauración.
 - **Gestión de sesiones:** persistencia de sesiones mediante `express-session` y `session-file-store`.
 - **Protecciones de seguridad:** hash de contraseñas con bcrypt, cabeceras HTTP con Helmet, limitación de intentos de inicio de sesión y validación de tokens CSRF.
 - **Interfaz web:** vistas EJS con estilos CSS propios y diseño adaptable a pantallas pequeñas.
@@ -236,7 +246,7 @@ La aplicación también evolucionó desde una implementación centrada en el bac
 
 ### Acceso al panel de administración
 
-Por defecto, los usuarios registrados tienen el rol `user`. Para probar las funcionalidades del panel de administración, es necesario cambiar manualmente el campo `role` del usuario a `admin` desde MongoDB Compass.
+Por defecto, los usuarios registrados tienen el rol `user`. En la demo pública, el acceso al panel se realiza con un botón de administrador limitado a usuarios ficticios, sin necesidad de modificar MongoDB. Para pruebas locales fuera de la demo, se puede otorgar el rol `admin` a un usuario propio desde MongoDB Compass.
 
 **Pasos:**
 1. Abrir la base de datos del proyecto en MongoDB Compass.
@@ -263,9 +273,9 @@ Un detalle importante: después de cambiar el rol, cerrá la sesión y volvé a 
 
 El archivo `render.yaml` describe un servicio web Node.js gratuito (Oregon). Compilación: `npm ci --include=dev && npm run build`. Inicio: `npm start`. Health check: `/health`. Configurar `MONGO_URI` con un usuario exclusivo de la base `authentication_demo`, `SECRET_JWT_KEY` aleatorio y privado de al menos 32 caracteres, `SALT_ROUNDS=12`, `NODE_ENV=production` y `DEMO_MODE=true`. No compartir secretos en GitHub.
 
-Render termina HTTPS en su proxy; Express confía en un salto de proxy para las cookies seguras y el rate limiter. La sesión basada en archivos y los límites en memoria no sobreviven reinicios; los usuarios y refresh tokens permanecen en MongoDB. El registro público acepta únicamente emails ficticios @example.com y limita las solicitudes de registro. No publicar cuentas administrativas. Usar credenciales de prueba distintas de las reales. El servicio gratuito puede tardar en despertar.
+Render termina HTTPS en su proxy; Express confía en un salto de proxy para las cookies seguras y el rate limiter. La sesión basada en archivos y los límites en memoria no sobreviven reinicios; los usuarios y refresh tokens permanecen en MongoDB. El registro público acepta únicamente emails ficticios @example.com y limita las solicitudes de registro. No publicar claves de administradores reales. En `DEMO_MODE=true` la aplicación prepara una identidad administrativa reservada con contraseña aleatoria inaccesible al público, más usuarios ficticios en una colección separada. El acceso es mediante botón de sesión demo con CSRF; las rutas de administración verifican la cuenta actual en MongoDB y limitan las operaciones a su colección. El servicio gratuito puede tardar en despertar.
 
 ## Alcance y limitaciones
 
-Proyecto académico para practicar backend y seguridad web. La aplicación publicada es una demo académica, no un servicio de autenticación para producción. No incluye una suite automatizada de pruebas. Las cookies requieren HTTPS en producción; el almacenamiento de sesiones en archivos está orientado a la ejecución local. Las pruebas anteriores son un procedimiento de comprobación, no resultados certificados.
+Proyecto académico para practicar backend y seguridad web. La aplicación publicada es una demo académica, no un servicio de autenticación para producción. Incluye pruebas automatizadas de los alcances de autorización (`npm test`); requieren pruebas de integración adicionales con una base de datos de prueba. Las cookies requieren HTTPS en producción; el almacenamiento de sesiones en archivos está orientado a la ejecución local. Las pruebas anteriores son un procedimiento de comprobación, no resultados certificados.
 
