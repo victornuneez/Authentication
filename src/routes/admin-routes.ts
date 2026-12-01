@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { getUsers, deleteUser } from "../controller/admin-controller.js";
+import { getUsers, deleteUser, resetDemo } from "../controller/admin-controller.js";
 import { adminView } from "../controller/views-controller.js";
 // Importamos a los guardias uno por uno
 import { verifyJWT } from '../middlewares/auth-jwt.js';
@@ -17,6 +17,7 @@ router.get('/admin', adminSecurity, adminView);
 
 // Aplicamos los middlewares a nuestras rutas.
 router.get('/users', adminSecurity, getUsers); 
-router.delete('/delete/:id', adminSecurity, deleteUser)
+router.delete('/delete/:id', adminSecurity, deleteUser);
+router.post('/demo/reset', adminSecurity, resetDemo)
 
 export default router
