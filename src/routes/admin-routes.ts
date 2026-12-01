@@ -6,11 +6,12 @@ import { verifyJWT } from '../middlewares/auth-jwt.js';
 import { verifySession } from '../middlewares/auth-session.js';
 import { validateCSRF } from '../middlewares/csrf-validator.js';
 import { requireRole } from '../middlewares/role-guard.js';
+import { loadCurrentAdmin } from '../middlewares/current-admin.js';
 
 const router = Router();
 
 // Definimos un array con la cadena de guardias que tenemos
-const adminSecurity = [verifyJWT, verifySession, validateCSRF, requireRole('admin')];
+const adminSecurity = [verifyJWT, verifySession, validateCSRF, loadCurrentAdmin, requireRole('admin')];
 
 router.get('/admin', adminSecurity, adminView);
 
