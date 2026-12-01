@@ -12,8 +12,10 @@ import { connectDB } from './config/database.js';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import mongoose from 'mongoose';
+import { ensureDemoAdmin } from './services/demo-admin.js';
 
 await connectDB();
+await ensureDemoAdmin();
 
 const PORT = parseInt(process.env.PORT || '3000', 10);
 const SECRET_JWT_KEY = process.env.SECRET_JWT_KEY;
