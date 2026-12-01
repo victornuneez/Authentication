@@ -25,3 +25,13 @@ export const registerLimiter = rateLimit({
         res.status(429).render('register', { error: 'Demasiados registros. Intentá más tarde.' });
     }
 });
+
+// Sólo para la identidad de demostración (POST con token CSRF).
+export const demoLoginLimiter = rateLimit({
+    windowMs: 10 * 60 * 1000,
+    max: 30,
+    standardHeaders: true,
+    handler: (_req, res) => res.status(429).render('login', {
+        error: 'Hay muchas sesiones de demo. Probá más tarde.'
+    })
+});

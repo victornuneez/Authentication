@@ -1,44 +1,62 @@
 import type { Request, Response } from 'express';
 import { getAllUsers, deleteUserById, findUserById } from '../models/userRepository.js';
+import { getDemoUsers, deleteDemoUserById, resetDemoUsers } from '../models/demoUserRepository.js';
+
+const renderPanel = async (req: Request, res: Response, error?: string) => {
+    const isDemo = req.adminIsDemo === true;
+    const users = isDemo ? await getDemoUsers() : await getAllUsers();
+    return res.render('admin', {
+        users,
+        csrfToken: req.session.csrfToken,
+        adminIsDemo: isDemo,
+        error: error ?? null
+    });
+};
 
 export const getUsers = async (req: Request, res: Response) => {
     try {
-        // Buscamos a todos los usuarios de la base de datos(array con objetos = todos los datos de los usuarios).
-        const users = await getAllUsers();
-        
-        
-        return res.render('admin', { users, csrfToken: req.session.csrfToken });
-
-    } catch(error) {
-        console.error(error);
-        return res.status(500).render('admin', { users: [], csrfToken: req.session.csrfToken, error: 'Error al obtener usuarios '});
+        return await renderPanel(req, res);
+    } catch (error) {
+        console.error('Error al obtener usuarios:', error);
+        return res.status(500).render('admin', {
+            users: [], csrfToken: req.session.csrfToken,
+            adminIsDemo: req.adminIsDemo === true,
+            error: 'No se pudieron cargar los usuarios'
+        });
     }
 };
 
-
-
 export const deleteUser = async (req: Request, res: Response) => {
     try {
-        //  Extraemos el ID que viene en la URL
         const { id } = req.params;
+        if (typeof id !== 'string') return res.status(400).send('Identificador inválido');
 
-        if(typeof id !== 'string') throw new Error('El id obtenido de los parametros es invalido');  
-
-        // Verificamos si el usuario realmente existe en la base de datos
-        const userExists = await findUserById(id);
-        
-        if (!userExists) {
-            return res.status(404).render('admin',{ users: [], csrfToken: req.session.csrfToken, error: 'Usuario no encontrado. No se pudo eliminar.' });
+        if (req.adminIsDemo === true) {
+            // La demo únicamente modifica registros de portfolio_demo_users.
+            if (!await deleteDemoUserById(id)) {
+                return res.status(404).send('Usuario ficticio no encontrado');
+            }
+        } else {
+            const user = await findUserById(id);
+            if (!user || user.accountType === 'demo-admin') {
+                return res.status(404).send('Usuario no encontrado');
+            }
+            await deleteUserById(id);
         }
-
-        await deleteUserById(id);
-
-        // Respondemos con éxito
         return res.redirect('/admin');
-
-        // Capturamos cualquier error inesperado para que el servidor no se caiga
     } catch (error) {
         console.error('Error al eliminar usuario:', error);
-        return res.status(500).render('admin', { users: [], csrfToken: req.session.csrfToken, error: 'Error interno al intentar eliminar el usuario' });
+        return res.status(500).send('Error al eliminar usuario');
+    }
+};
+
+export const resetDemo = async (req: Request, res: Response) => {
+    if (req.adminIsDemo !== true) return res.status(403).send('Operación exclusiva de la demo');
+    try {
+        await resetDemoUsers();
+        return res.redirect('/admin');
+    } catch (error) {
+        console.error('Error al reiniciar demo:', error);
+        return res.status(500).send('No se pudo restaurar la demo');
     }
 };

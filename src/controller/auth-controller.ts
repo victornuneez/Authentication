@@ -4,6 +4,7 @@ import { generateSession } from '../utils/session-manager.js';
 import jwt from 'jsonwebtoken';
 import { deleteRefreshToken } from '../models/refreshTokenRepository.js';
 import type { Request, Response } from 'express';
+import { getDemoAdmin } from '../services/demo-admin.js';
 
 
 
@@ -65,6 +66,10 @@ export const login = async (req: Request, res: Response) => {
             return res.status(401).render('login', { error: 'Credenciales invalidas'});
         };
 
+        if (userData.accountType === 'demo-admin') {
+            return res.status(403).render('login', { error: 'Utilizá el acceso de demostración' });
+        }
+
         // Comparamos las contrasenhas si son correctas
         const compareHash = await bcrypt.compare(password, userData.password)
         if (!compareHash) {
@@ -82,6 +87,22 @@ export const login = async (req: Request, res: Response) => {
     }
 }
 
+
+/** Inicia sesión como administrador limitado de la demo sin revelar una contraseña. */
+export const loginDemoAdmin = async (req: Request, res: Response) => {
+    if (process.env.DEMO_MODE !== 'true') return res.status(404).send('No disponible');
+    try {
+        const user = await getDemoAdmin();
+        if (!user) return res.status(503).render('login', { error: 'La demo no está preparada' });
+        // Impide que un JWT anterior tenga precedencia sobre la nueva sesión demo.
+        res.clearCookie('accessToken', { path: '/' });
+        res.clearCookie('refreshToken', { path: '/' });
+        return generateSession(req, res, user, 'cookie');
+    } catch (error) {
+        console.error('Error de acceso demo:', error);
+        return res.status(500).render('login', { error: 'No se pudo iniciar la demo' });
+    }
+};
 
 export const logout = async (req: Request, res: Response) => {
 

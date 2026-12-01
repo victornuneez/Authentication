@@ -17,6 +17,7 @@ interface UserDB {
     email: string;
     password: string;
     role: string;
+    accountType?: 'normal' | 'demo-admin';
 }
 
 // Definimos el unico valor que puede tener la propiedad type del refreshToken

@@ -1,41 +1,51 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login</title>
+    <title>Authentication | Iniciar sesión</title>
     <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-    
-    <h1>Login</h1>
+    <h1>Authentication</h1>
     <% if (demoMode) { %>
-        <p>Demo pública: usá únicamente cuentas ficticias con email @example.com y una contraseña que no utilices en otros servicios. Las sesiones pueden perderse al reiniciar el servidor.</p>
-    <% } %>
-    
-    <% if (typeof error !== 'undefined' && error) { %>
-        <p class="error-message">
-            <%= error %>
-        </p>
+        <section class="demo-access" aria-label="Acceso de demostración">
+            <h2>Explorá el panel de administración</h2>
+            <p>Ingresá como administrador de prueba para gestionar usuarios ficticios. No necesitás crear una cuenta.</p>
+            <% if (typeof demoCsrfToken !== 'undefined' && demoCsrfToken) { %>
+                <form action="/demo-login" method="POST">
+                    <input type="hidden" name="_csrf" value="<%= demoCsrfToken %>">
+                    <button type="submit" class="demo-access-button">Entrar como administrador demo</button>
+                </form>
+            <% } else { %>
+                <p><a href="/">Volver al inicio para acceder a la demo</a></p>
+            <% } %>
+            <p class="demo-footnote">Sólo se muestran datos ficticios. Las modificaciones pueden ser restauradas por cualquier visitante.</p>
+        </section>
     <% } %>
 
+    <% if (typeof error !== 'undefined' && error) { %>
+        <p class="error-message"><%= error %></p>
+    <% } %>
+
+    <h2 class="form-title">Iniciar sesión con tu cuenta de prueba</h2>
     <form action="/login" method="POST">
-        <label for="email">Email</label>
-        <input type="email" id="email" name="email" placeholder="Ingresa tu email" required>
-        
-        <label for="password">Password</label>
-        <input type="password" id="password" name="password" placeholder="Ingresa tu contrasenha" required>
-        
+        <label for="email">Correo electrónico</label>
+        <input type="email" id="email" name="email" placeholder="tu_usuario@example.com" autocomplete="email" required>
+
+        <label for="password">Contraseña</label>
+        <input type="password" id="password" name="password" placeholder="Contraseña de prueba" autocomplete="current-password" required>
+
         <div class="remember-me-container">
-            <label for="remember">Remember me</label>
+            <label for="remember">Usar sesión de servidor</label>
             <input type="checkbox" id="remember" name="remember" value="cookie">
         </div>
 
-        <button type="submit">Login</button>
-
-        <p class="register-redirect">
-            <a href="/register">Register New Account</a>
-        </p>
+        <button type="submit">Iniciar sesión</button>
+        <p class="register-redirect"><a href="/register">Crear una cuenta de prueba</a></p>
     </form>
+    <% if (demoMode) { %>
+        <p class="demo-footnote">Para registros nuevos utilizá sólo correos @example.com y contraseñas ficticias.</p>
+    <% } %>
 </body>
 </html>
