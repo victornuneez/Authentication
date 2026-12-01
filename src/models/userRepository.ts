@@ -7,6 +7,7 @@ const userSchema = new Schema<UserDB>({
     email: { type : String, required : true, trim: true, unique: true, lowercase: true },
     password: { type : String, required : true, trim: true, minlength: 6 },
     role: { type : String, required : true, trim: true },
+    accountType: { type: String, enum: ['normal', 'demo-admin'], default: 'normal' },
 }, {
     timestamps: true
 });
