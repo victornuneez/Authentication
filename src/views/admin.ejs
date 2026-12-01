@@ -1,49 +1,56 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin</title>
+    <title>Authentication | Administración</title>
     <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-    <h1>Admin panel</h1>
+    <h1>Panel de administración</h1>
+    <% if (adminIsDemo) { %>
+        <section class="demo-access demo-panel-intro">
+            <h2>Modo administrador demo</h2>
+            <p>Estos perfiles son ficticios y están guardados en una colección independiente. Podés eliminarlos o restaurar los datos iniciales.</p>
+            <form action="/demo/reset" method="POST" class="demo-reset-form">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button type="submit">Restaurar usuarios ficticios</button>
+            </form>
+        </section>
+    <% } %>
 
     <% if (typeof error !== 'undefined' && error) { %>
-        <p class="error-message">
-            <%= error %>
-        </p>
+        <p class="error-message"><%= error %></p>
     <% } %>
-    
-    <table>
-        <thead>
-            <tr>
-                <th>Username</th>
-                <th>Email</th>
-                <th>Role</th>
-                <th>Action</th>
-            </tr>
-        </thead>
-        <tbody>
-                <%users.forEach(user => { %>
+
+    <div class="admin-table-wrapper">
+        <table>
+            <thead>
+                <tr><th>Usuario</th><th>Correo</th><th>Rol</th><th>Acción</th></tr>
+            </thead>
+            <tbody>
+                <% users.forEach(user => { %>
                     <tr>
-                        <td><%= user.username%></td>
-                        <td><%= user.email%></td>
-                        <td><%= user.role%></td>
-                        <td>
-                        <form action="/delete/<%= user._id %>?_method=DELETE" method="POST">
-                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-                            <button type="submit" class="btn-delete">Delete</button>
-                        </form>
+                        <td data-label="Usuario"><%= user.username %></td>
+                        <td data-label="Correo"><%= user.email %></td>
+                        <td data-label="Rol"><%= user.role %></td>
+                        <td data-label="Acción">
+                            <form action="/delete/<%= user._id %>?_method=DELETE" method="POST">
+                                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                <button type="submit" class="btn-delete">Eliminar</button>
+                            </form>
                         </td>
                     </tr>
-                <%});%>
+                <% }); %>
             </tbody>
-    </table>
+        </table>
+    </div>
+    <% if (users.length === 0) { %>
+        <p class="empty-demo">No hay usuarios en este listado. <% if (adminIsDemo) { %>Restaurá los datos de prueba para volver a empezar.<% } %></p>
+    <% } %>
 
-    <form action="/logout" method="POST">
-        <button type="submit">Logout</button>
+    <form action="/logout" method="POST" class="logout-form">
+        <button type="submit">Cerrar sesión</button>
     </form>
-    
 </body>
 </html>
