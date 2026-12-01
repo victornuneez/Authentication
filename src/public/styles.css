@@ -300,3 +300,58 @@ body:has(h1 + p) > h1 + p {
         gap: 8px;
     }
 }
+/* Acceso público a la demo y controles adaptables a celulares */
+.demo-access {
+    max-width: 560px;
+    margin: 0 auto 28px;
+    padding: 22px;
+    border: 1px solid #345381;
+    border-radius: 16px;
+    background: #151F35;
+}
+.demo-access h2, .form-title {
+    font-size: 19px;
+    color: #F3F4F6;
+    text-align: center;
+    margin: 0 0 14px;
+}
+.demo-access p {
+    color: #CBD5E1;
+    line-height: 1.55;
+}
+.demo-access form {
+    padding: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    max-width: none !important;
+}
+.demo-access-button, .demo-reset-form button {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    background: #2563EB;
+}
+.demo-footnote, .empty-demo {
+    text-align: center;
+    color: #94A3B8;
+    font-size: 13px;
+    line-height: 1.5;
+}
+.demo-panel-intro { max-width: 760px; }
+.demo-panel-intro h2 { text-align: left; }
+.demo-reset-form { margin-top: 16px !important; }
+.admin-table-wrapper { width: 100%; overflow-x: auto; }
+.admin-table-wrapper table { min-width: 480px; }
+.logout-form { max-width: 210px; margin: 24px auto; text-align: center; }
+@media (max-width: 600px) {
+    .demo-access { padding: 18px; }
+    .admin-table-wrapper { overflow-x: visible; }
+    .admin-table-wrapper table { min-width: 0; border: none; background: transparent; box-shadow: none; }
+    .admin-table-wrapper thead { display: none; }
+    .admin-table-wrapper tbody, .admin-table-wrapper tr { display: block; }
+    .admin-table-wrapper tr { border: 1px solid #26344F; border-radius: 12px; margin-bottom: 14px; padding: 10px; }
+    .admin-table-wrapper td { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; text-align: right; overflow-wrap: anywhere; }
+    .admin-table-wrapper td::before { content: attr(data-label); font-weight: 700; color: #BFDBFE; flex: 0 0 75px; text-align: left; }
+    .admin-table-wrapper td:last-child { border-bottom: 0; }
+}
